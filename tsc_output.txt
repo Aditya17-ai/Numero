@@ -1,0 +1,20 @@
+app/modal.tsx(11,13): error TS2322: Type '"/"' is not assignable to type 'RelativePathString | ExternalPathString | "/android-preview" | `/android-preview?${string}` | `/android-preview#${string}` | "/modal" | `/modal?${string}` | `/modal#${string}` | "/_sitemap" | ... 39 more ... | { ...; }'.
+app/numerology/_layout.tsx(16,11): error TS2353: Object literal may only specify known properties, and 'animationEnabled' does not exist in type 'ExtendedStackNavigationOptions | ((prop: { route: RouteProp<ParamListBase, string>; navigation: any; }) => ExtendedStackNavigationOptions)'.
+utils/__tests__/platform-detection.test.ts(102,27): error TS18048: 'availability' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(103,27): error TS18048: 'availability' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(107,22): error TS18048: 'availability' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(108,22): error TS18048: 'availability' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(109,22): error TS18048: 'availability' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(173,27): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(174,27): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(175,20): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(176,20): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(177,20): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(178,57): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(181,20): error TS18048: 'state' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(233,95): error TS18048: 'error' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(234,27): error TS18048: 'error' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(235,27): error TS18048: 'error' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(236,20): error TS18048: 'error' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(237,20): error TS18048: 'error' is possibly 'undefined'.
+utils/__tests__/platform-detection.test.ts(241,22): error TS18048: 'error' is possibly 'undefined'.
