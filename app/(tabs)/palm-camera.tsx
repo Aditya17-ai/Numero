@@ -25,19 +25,24 @@ export default function PalmCameraScreen() {
     (async () => {
       try {
         const cameraWrapper = getCameraWrapper();
-        
+
         // Load camera module safely
         const module = await cameraWrapper.loadCameraModule();
-        
+
         if (module) {
           // Request permissions
           const hasPermissions = await cameraWrapper.requestPermissions();
-          setType(module.CameraType?.back || 0);
+
+          if (module.CameraType) {
+            setType(module.CameraType.back);
+          } else {
+            setType('back');
+          }
         }
-        
+
         // Update state with current camera status
         setCameraState(cameraWrapper.getCameraState());
-        
+
       } catch (error) {
         console.warn('Camera initialization failed:', error);
         const cameraWrapper = getCameraWrapper();
@@ -48,16 +53,16 @@ export default function PalmCameraScreen() {
 
   const takePicture = async () => {
     const cameraWrapper = getCameraWrapper();
-    
+
     if (!cameraWrapper.isReady()) {
       const error = cameraWrapper.getErrorState();
       Alert.alert(
-        'Camera not available', 
+        'Camera not available',
         error?.message || 'Camera is not ready. Please check permissions and try again.',
         [
           { text: 'OK' },
-          { 
-            text: 'Retry', 
+          {
+            text: 'Retry',
             onPress: () => {
               // Retry camera initialization
               cameraWrapper.reset();
@@ -68,9 +73,9 @@ export default function PalmCameraScreen() {
       );
       return;
     }
-    
+
     if (!cameraRef.current || !isCameraReady) return;
-    
+
     try {
       const photo = await cameraRef.current.takePictureAsync({ quality: 0.7, base64: false });
       setPhotoUri(photo.uri);
@@ -155,7 +160,7 @@ export default function PalmCameraScreen() {
         <ThemedText style={{ textAlign: 'center', opacity: 0.6, fontSize: 14, marginBottom: 24 }}>
           {error?.resolution || 'Please use a native device to access camera features.'}
         </ThemedText>
-        
+
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: themeColors.tint }]}
           onPress={() => router.push('/(tabs)/numerology')}
@@ -176,7 +181,7 @@ export default function PalmCameraScreen() {
         <ThemedText style={{ textAlign: 'center', opacity: 0.8, marginBottom: 24 }}>
           Please grant camera permissions to use palm reading features.
         </ThemedText>
-        
+
         <TouchableOpacity
           style={[styles.actionButton, { backgroundColor: themeColors.tint }]}
           onPress={async () => {
@@ -187,7 +192,7 @@ export default function PalmCameraScreen() {
         >
           <ThemedText style={{ color: '#fff' }}>Grant Permission</ThemedText>
         </TouchableOpacity>
-        
+
         <TouchableOpacity
           style={[styles.actionButton, { borderColor: themeColors.tint, marginTop: 12 }]}
           onPress={() => router.push('/(tabs)/numerology')}
@@ -202,8 +207,8 @@ export default function PalmCameraScreen() {
     <ThemedView style={[styles.container, { backgroundColor: themeColors.background }]}>
       {!photoUri ? (
         <View style={styles.cameraContainer}>
-          {cameraState.module ? (
-            <cameraState.module.Camera
+          {cameraState.module && cameraState.CameraComponent ? (
+            <cameraState.CameraComponent
               style={styles.camera}
               type={type}
               ref={(ref: any) => (cameraRef.current = ref)}
@@ -219,8 +224,14 @@ export default function PalmCameraScreen() {
               style={[styles.controlButton, { backgroundColor: themeColors.tint }]}
               onPress={() => {
                 if (!cameraState.module) return;
+
                 const CameraType = cameraState.module.CameraType;
-                setType(type === CameraType.back ? CameraType.front : CameraType.back);
+                if (CameraType) {
+                  setType(type === CameraType.back ? CameraType.front : CameraType.back);
+                } else {
+                  // Fallback for newer Expo Camera versions using strings
+                  setType((current: any) => current === 'back' ? 'front' : 'back');
+                }
               }}>
               <ThemedText style={styles.controlText}>Flip</ThemedText>
             </TouchableOpacity>

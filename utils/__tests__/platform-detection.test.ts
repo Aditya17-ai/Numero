@@ -174,6 +174,7 @@ describe('Platform Detection - Property-Based Tests', () => {
             expect(state!.isAvailable).toBe('boolean');
             expect(state!.hasPermission).toBeNull();
             expect(state!.module).toBeNull();
+            expect(state!.CameraComponent).toBeNull();
             expect(state!.error).toBeNull();
             expect(['web', 'ios', 'android']).toContain(state!.platform);
 

@@ -26,6 +26,7 @@ export interface CameraState {
   isAvailable: boolean;
   hasPermission: boolean | null;
   module: any | null;
+  CameraComponent: any | null;
   error: CameraError | null;
   platform: 'web' | 'ios' | 'android';
 }
@@ -65,7 +66,7 @@ export class PlatformService {
     if (this.isWeb()) {
       return false;
     }
-    
+
     // Camera is supported on native platforms
     return this.isNative();
   }
@@ -77,7 +78,7 @@ export class PlatformService {
     try {
       // Check platform support first
       const isSupported = await this.isCameraSupported();
-      
+
       if (!isSupported) {
         return {
           isAvailable: false,
@@ -89,7 +90,7 @@ export class PlatformService {
       // Try to dynamically import camera module
       try {
         const cameraModule = await import('expo-camera');
-        
+
         // Check if the module loaded successfully
         if (!cameraModule || !cameraModule.Camera) {
           return {
@@ -147,7 +148,7 @@ export class PlatformService {
    */
   static getPlatformSpecificError(): CameraError {
     const platform = this.getCurrentPlatform();
-    
+
     switch (platform) {
       case 'web':
         return this.createCameraError(
@@ -155,7 +156,7 @@ export class PlatformService {
           'Camera functionality is not available in web browsers with Expo Go',
           'Use a native device or emulator to access camera features, or build a custom development client'
         );
-      
+
       case 'ios':
       case 'android':
         return this.createCameraError(
@@ -163,7 +164,7 @@ export class PlatformService {
           'Camera module is not properly configured for native platforms',
           'Ensure expo-camera is installed and rebuild the app, or use Expo Go with matching SDK version'
         );
-      
+
       default:
         return this.createCameraError(
           'PLATFORM_UNSUPPORTED',
@@ -183,6 +184,7 @@ export function createInitialCameraState(): CameraState {
     isAvailable: false,
     hasPermission: null,
     module: null,
+    CameraComponent: null,
     error: null,
     platform: PlatformService.getCurrentPlatform()
   };
