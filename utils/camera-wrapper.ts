@@ -72,7 +72,11 @@ export class SafeCameraWrapper implements CameraWrapper {
       const module = await import('expo-camera');
 
       // Check for different possible Camera exports (API changes between versions)
-      const CameraComponent = module.Camera || module.CameraView || module.default?.Camera || module.default?.CameraView;
+      // Prioritize CameraView (modern API)
+      const CameraViewComponent = module.CameraView || module.default?.CameraView;
+      const LegacyCameraComponent = module.Camera || module.default?.Camera;
+
+      const CameraComponent = CameraViewComponent || LegacyCameraComponent;
 
       if (!module || !CameraComponent) {
         const error = PlatformService.createCameraError(
@@ -96,6 +100,7 @@ export class SafeCameraWrapper implements CameraWrapper {
       this.cameraModule = module;
       this.state.module = module;
       this.state.CameraComponent = CameraComponent;
+      this.state.isModern = !!CameraViewComponent; // Flag if we are using modern API
       this.state.isAvailable = true;
       this.state.isLoading = false;
 

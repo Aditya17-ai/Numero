@@ -10,7 +10,7 @@ import { ActivityIndicator, Alert, Image, StyleSheet, Text, TouchableOpacity, Vi
 
 export default function PalmCameraScreen() {
   const [cameraState, setCameraState] = useState<CameraState | null>(null);
-  const [type, setType] = useState<any>(null);
+  const [type, setType] = useState<any>('back'); // Default to string 'back' for modern API
   const [isCameraReady, setIsCameraReady] = useState(false);
   const cameraRef = useRef<any | null>(null);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -33,10 +33,14 @@ export default function PalmCameraScreen() {
           // Request permissions
           const hasPermissions = await cameraWrapper.requestPermissions();
 
-          if (module.CameraType) {
-            setType(module.CameraType.back);
-          } else {
+          if (cameraState?.isModern) {
             setType('back');
+          } else {
+            if (module.CameraType) {
+              setType(module.CameraType.back);
+            } else {
+              setType('back');
+            }
           }
         }
 
@@ -208,12 +212,23 @@ export default function PalmCameraScreen() {
       {!photoUri ? (
         <View style={styles.cameraContainer}>
           {cameraState.module && cameraState.CameraComponent ? (
-            <cameraState.CameraComponent
-              style={styles.camera}
-              type={type}
-              ref={(ref: any) => (cameraRef.current = ref)}
-              onCameraReady={() => setIsCameraReady(true)}
-            />
+            cameraState.isModern ? (
+              // Modern CameraView API
+              <cameraState.CameraComponent
+                style={styles.camera}
+                facing={type as any}
+                ref={(ref: any) => (cameraRef.current = ref)}
+                onCameraReady={() => setIsCameraReady(true)}
+              />
+            ) : (
+              // Legacy Camera API
+              <cameraState.CameraComponent
+                style={styles.camera}
+                type={type}
+                ref={(ref: any) => (cameraRef.current = ref)}
+                onCameraReady={() => setIsCameraReady(true)}
+              />
+            )
           ) : (
             <View style={[styles.camera, { justifyContent: 'center', alignItems: 'center' }]}>
               <ThemedText>Camera not available</ThemedText>
@@ -223,14 +238,20 @@ export default function PalmCameraScreen() {
             <TouchableOpacity
               style={[styles.controlButton, { backgroundColor: themeColors.tint }]}
               onPress={() => {
-                if (!cameraState.module) return;
-
-                const CameraType = cameraState.module.CameraType;
-                if (CameraType) {
-                  setType(type === CameraType.back ? CameraType.front : CameraType.back);
+                const currentType = type;
+                if (cameraState.isModern) {
+                  // Modern API uses strings 'front' | 'back'
+                  setType(currentType === 'back' ? 'front' : 'back');
                 } else {
-                  // Fallback for newer Expo Camera versions using strings
-                  setType((current: any) => current === 'back' ? 'front' : 'back');
+                  // Legacy API
+                  if (!cameraState.module) return;
+                  const CameraType = cameraState.module.CameraType;
+                  if (CameraType) {
+                    setType(currentType === CameraType.back ? CameraType.front : CameraType.back);
+                  } else {
+                    // Fallback
+                    setType(currentType === 'back' ? 'front' : 'back');
+                  }
                 }
               }}>
               <ThemedText style={styles.controlText}>Flip</ThemedText>

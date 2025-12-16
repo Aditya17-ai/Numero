@@ -27,6 +27,7 @@ export interface CameraState {
   hasPermission: boolean | null;
   module: any | null;
   CameraComponent: any | null;
+  isModern: boolean;
   error: CameraError | null;
   platform: 'web' | 'ios' | 'android';
 }
@@ -185,6 +186,7 @@ export function createInitialCameraState(): CameraState {
     hasPermission: null,
     module: null,
     CameraComponent: null,
+    isModern: false,
     error: null,
     platform: PlatformService.getCurrentPlatform()
   };
